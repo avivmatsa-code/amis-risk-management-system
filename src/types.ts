@@ -1,5 +1,5 @@
 export type Lang = 'he' | 'en'
-export type Theme = 'azure' | 'turquoise' | 'emerald' | 'violet' | 'raspberry' | 'sunset'
+export type Theme = 'azure' | 'turquoise' | 'emerald' | 'violet' | 'raspberry' | 'sunset' | 'gray'
 export type RiskStatus = 'draft' | 'open' | 'treatment' | 'monitoring' | 'materialized' | 'closed' | 'irrelevant' | 'cancelled'
 export type ActionStatus = 'notStarted' | 'inProgress' | 'completed' | 'cancelled'
 export type ProjectStatus = 'waiting' | 'active' | 'onHold' | 'completed'

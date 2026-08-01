@@ -1,4 +1,4 @@
-/* AMIS Clear UI — Design Tokens v0.2 */
+/* AMIS Clear UI — Design Tokens v0.4 */
 
 :root {
   /* Typography */
@@ -127,6 +127,17 @@
   --focus-color: #d95d20;
 }
 
+/* Optional Aviv Matsa personal-systems theme only. Do not use for Ministry of Transport systems. */
+[data-theme="gray"] {
+  --brand-primary: #607080;
+  --brand-hover: #52616f;
+  --brand-active: #465461;
+  --brand-accent: #aebdca;
+  --brand-subtle: #eef2f5;
+  --brand-border: #b8c4cf;
+  --focus-color: #607080;
+}
+
 /* Backward-compatible aliases used by earlier AMIS adopters. */
 :root {
   --color-brand: var(--brand-primary);
@@ -138,4 +149,3 @@
   --color-link: var(--brand-primary);
   --color-focus: var(--focus-color);
 }
-

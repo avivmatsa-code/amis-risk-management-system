@@ -5,11 +5,11 @@
 ## AMIS Clear UI
 
 - Standard repository: https://github.com/avivmatsa-code/amis-clear-ui
-- Standard version: **AMIS Clear UI v0.2**
-- Source commit: [`e93046c6eab7e681b85b4487b46b996f9bd92332`](https://github.com/avivmatsa-code/amis-clear-ui/commit/e93046c6eab7e681b85b4487b46b996f9bd92332)
-- Copied without modification to `AGENTS.md` and `docs/design/`.
+- Standard version: **AMIS Clear UI v0.5**
+- Source commit: [`07aa649be296241d517184db9f8b8e4b475fd80e`](https://github.com/avivmatsa-code/amis-clear-ui/commit/07aa649be296241d517184db9f8b8e4b475fd80e)
+- Standard files are copied without modification to `AGENTS.md` and `docs/design/`; the approved application-specific identity is declared in `docs/design/AMIS-SYSTEM-PROFILE.md`.
 
-The implementation uses the standard tokens, Arial, CSS logical properties, a collapsible side navigation, exactly six themes, fixed semantic/risk colors, Hebrew RTL and English LTR, responsive record cards, restrained panels, visible focus, a dark-surface primary-action treatment, and the required About dialog. No logo, gradients, glass effects, decorative artwork, Help, or inactive fault-reporting links were added.
+The implementation uses the standard tokens, Arial, CSS logical properties, a collapsible side navigation, all six standard themes plus the profile-approved optional Gray theme, immediate picker dismissal after theme selection, fixed semantic/risk colors, Hebrew RTL and English LTR, responsive record cards, restrained panels, visible focus, a dark-surface primary-action treatment, and the required About dialog. No logo, gradients, glass effects, decorative artwork, Help, or inactive fault-reporting links were added.
 
 ## Technology
 
