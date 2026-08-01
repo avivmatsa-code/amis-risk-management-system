@@ -2,6 +2,20 @@ import * as XLSX from 'xlsx'
 import { normalizeWorkbook } from './domain'
 import type { WorkbookData } from './types'
 
+export interface ReportExportOptions {
+ title: string
+ systemName: string
+ organizationName: string
+ developerCredit: string
+ generatedLabel: string
+ generatedAt: string
+ generatedValue: string
+ details: Array<{label:string;value:string|number}>
+ columns?: string[]
+ direction: 'rtl' | 'ltr'
+ fileName?: string
+}
+
 const SHEETS=['Projects','Risks','RiskVersions','ResponseActions','Categories','Settings','AuditLog','Metadata'] as const
 const DATE_KEYS=new Set(['createdAt','updatedAt','archivedAt','deletedAt','targetDate','closeDate','validFrom','validTo','at'])
 const clean=(value:unknown)=>typeof value==='string'?[...value].filter(char=>{const code=char.charCodeAt(0);return code===9||code===10||code===13||code>=32}).join(''):value
@@ -39,4 +53,34 @@ export function parseWorkbook(buffer:ArrayBuffer):WorkbookData{
  return normalizeWorkbook({schemaVersion:'1.0.0',createdAt:String(iso(metadata.createdAt)),updatedAt:String(iso(metadata.updatedAt)),projects,risks:rows('Risks').map(r=>({...r,currentVersion:Number(r.currentVersion)})) as WorkbookData['risks'],versions:versions as WorkbookData['versions'],categories,settings:settings as unknown as WorkbookData['settings'],audit:rows('AuditLog') as unknown as WorkbookData['audit']})
 }
 export async function openWorkbook(file:File){return parseWorkbook(await file.arrayBuffer())}
-export function exportReport(rows:Record<string,unknown>[],fileName='risk-report.xlsx'){const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,jsonSheet(rows),'Report');XLSX.writeFile(wb,fileName)}
+export function reportWorkbook(rows:Record<string,unknown>[],options:ReportExportOptions){
+ const headers=options.columns??Object.keys(rows[0]??{})
+ const columnCount=Math.max(2,headers.length)
+ const tableRows=rows.map(row=>headers.map(header=>clean(row[header])))
+ const details=options.details.map(item=>[item.label,clean(item.value)])
+ const headerRow=7+details.length
+ const sheet=XLSX.utils.aoa_to_sheet([
+  [options.organizationName],
+  [options.systemName],
+  [options.title],
+  [],
+  [options.generatedLabel,options.generatedValue],
+  ...details,
+  [],
+  headers,
+  ...tableRows,
+  [],
+  [options.developerCredit],
+ ])
+ sheet['!merges']=[0,1,2].map(row=>({s:{r:row,c:0},e:{r:row,c:columnCount-1}}))
+ sheet['!cols']=headers.map((header,index)=>({wch:Math.min(60,Math.max(header.length+2,index===2?36:14))}))
+ sheet['!autofilter']={ref:`A${headerRow}:${XLSX.utils.encode_col(Math.max(0,headers.length-1))}${headerRow+rows.length}`}
+ ;(sheet as XLSX.WorkSheet & {'!views'?:Array<{RTL?:boolean}>})['!views']=[{RTL:options.direction==='rtl'}]
+ const wb=XLSX.utils.book_new()
+ wb.Props={Title:options.title,Subject:options.systemName,Author:options.organizationName,CreatedDate:new Date(options.generatedAt)}
+ XLSX.utils.book_append_sheet(wb,sheet,'Report')
+ return wb
+}
+export function exportReport(rows:Record<string,unknown>[],options:ReportExportOptions){
+ XLSX.writeFile(reportWorkbook(rows,options),options.fileName??'risk-report.xlsx')
+}

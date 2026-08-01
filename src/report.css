@@ -1,0 +1,133 @@
+.report-document {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.report-document-header {
+  padding: var(--space-5) var(--space-6);
+  border-block-end: 3px solid var(--brand-primary);
+}
+
+.report-document-header p {
+  margin: 0 0 var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.report-document-header h2,
+.report-document-summary h2 {
+  margin: 0;
+}
+
+.report-document-header h2 {
+  font-size: var(--font-size-xl);
+}
+
+.report-document-summary {
+  padding: var(--space-5) var(--space-6);
+}
+
+.report-document-summary > h2 {
+  font-size: var(--font-size-xl);
+  margin-block-end: var(--space-4);
+}
+
+.report-document-summary dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-5);
+  margin: 0;
+}
+
+.report-document-summary dl > div {
+  min-width: 0;
+}
+
+.report-document-summary dt {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.report-document-summary dd {
+  margin-block-start: var(--space-1);
+  font-weight: 600;
+}
+
+.report-document .table-wrap {
+  border-inline: 0;
+  border-radius: 0;
+}
+
+.report-document-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+  border-block-start: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+@media (max-width: 719px) {
+  .report-document-header,
+  .report-document-summary,
+  .report-document-footer {
+    padding-inline: var(--space-4);
+  }
+
+  .report-document-summary dl {
+    grid-template-columns: 1fr;
+  }
+
+  .report-document-footer {
+    flex-direction: column;
+  }
+}
+
+@media print {
+  .reports-page-heading,
+  .report-controls {
+    display: none !important;
+  }
+
+  .report-document {
+    border: 0;
+    border-radius: 0;
+  }
+
+  .report-document-header {
+    padding: 0 0 var(--space-4);
+    border-block-end-width: 2px;
+  }
+
+  .report-document-summary {
+    padding: var(--space-4) 0;
+  }
+
+  .report-document-summary dl {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .report-document table {
+    min-width: 0;
+    font-size: 11px;
+  }
+
+  .report-document th,
+  .report-document td {
+    height: auto;
+    padding: var(--space-2);
+  }
+
+  .report-document-footer {
+    padding-inline: 0;
+  }
+
+  @page {
+    size: A4 landscape;
+    margin: 12mm;
+  }
+}
