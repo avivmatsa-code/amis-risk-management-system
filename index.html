@@ -50,9 +50,23 @@
       name="twitter:image:alt"
       content="Risk Management System — Manage, monitor and report risks across projects and portfolios. Developed by Aviv Matsa."
     />
-  </head>
+    <link rel="stylesheet" href="%BASE_URL%analytics-consent.css">
+  <script defer src="%BASE_URL%analytics-consent.js"></script>
+</head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-  </body>
+  
+  <aside class="site-analytics" aria-label="העדפות מדידה">
+    <section class="analytics-consent" id="analytics-consent" aria-labelledby="analytics-consent-title" hidden>
+      <h2 id="analytics-consent-title" tabindex="-1">מדידת שימוש אופציונלית</h2>
+      <p>אם תאשרו, Google Analytics ימדוד ביקורים באתר בלבד. השירות עשוי להשתמש בעוגיות ובנתוני דפדפן, מכשיר ואזור כללי. לא נשלח תוכן שהוזן באתר, שמות, נתוני עבודה או מדידות, ולא נפעיל פרסום מותאם. אפשר להשתמש בכל תכונות האתר ללא אישור ולשנות את ההעדפה בכל עת. <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">מדיניות הפרטיות של Google</a>.</p>
+      <div class="analytics-choice">
+        <button type="button" id="analytics-accept">אישור מדידה</button>
+        <button type="button" id="analytics-decline">ללא מדידת Google</button>
+      </div>
+    </section>
+    <div class="analytics-controls"><button type="button" id="analytics-settings" aria-controls="analytics-consent" aria-expanded="false" hidden>העדפות מדידה</button> <span id="analytics-status" role="status"></span></div>
+  </aside>
+</body>
 </html>
