@@ -4,13 +4,26 @@
   const id = 'G-Z9276ZM1YB';
   const root = 'https://avivmatsa-code.github.io/amis-risk-management-system/';
   const title = 'Risk Management';
-  const consentKey = 'avivmatsa.amis-risk-management-system.analytics-consent.v1';
+  const legacyConsentKey = 'avivmatsa.amis-risk-management-system.analytics-consent.v1';
+  const consentKey = 'avivmatsa.amis-risk-management-system.analytics-consent.v2';
+  const cfToken = '1a2aee9471fe43d6b9db43bc59f506eb';
   const cookiePrefix = 'aviv_amis_risk_management_system';
   const cookiePath = '/amis-risk-management-system/';
-  // Never initialize Google outside the public, canonical landing URL.
-  if (location.origin !== 'https://avivmatsa-code.github.io' ||
-      ![cookiePath, cookiePath + 'index.html'].includes(location.pathname) ||
-      location.search || location.hash) return;
+  // No reliable region signal: explicit consent everywhere. Fail closed on other
+  // paths, query/hash, browser privacy preference or a non-origin-only referrer.
+  const safeLocation = () => location.origin === 'https://avivmatsa-code.github.io' &&
+    location.pathname === cookiePath && !location.search && !location.hash;
+  const privacySignal = () => navigator.globalPrivacyControl === true ||
+    navigator.doNotTrack === '1' || navigator.doNotTrack === 'yes' || window.doNotTrack === '1';
+  const safeReferrer = () => {
+    if (!document.referrer) return true;
+    try {
+      const ref = new URL(document.referrer);
+      return ['http:', 'https:'].includes(ref.protocol) && !ref.username && !ref.password &&
+        ref.pathname === '/' && !ref.search && !ref.hash;
+    } catch { return false; }
+  };
+  if (!safeLocation()) return;
   const panel = document.getElementById('analytics-consent');
   const settings = document.getElementById('analytics-settings');
   const status = document.getElementById('analytics-status');
@@ -23,12 +36,17 @@
   const disableKey = 'ga-disable-' + id;
   let activated = false;
   let loader = null;
+  let cfLoader = null;
+  let cfStarted = false;
+  let transportBlocked = false;
   let withdrawn = false;
 
   const readChoice = () => {
     try {
       const value = localStorage.getItem(consentKey);
-      return value === 'granted' || value === 'denied' ? value : null;
+      if (value === 'granted' || value === 'denied') return value;
+      // Retain old refusals. Old Google-only grants do not authorize Cloudflare.
+      return localStorage.getItem(legacyConsentKey) === 'denied' ? 'denied' : null;
     } catch { return null; }
   };
   let choice = readChoice();
@@ -45,11 +63,14 @@
   const render = () => {
     settings.hidden = false;
     settings.setAttribute('aria-expanded', String(!panel.hidden));
-    status.textContent = choice === 'granted' && withdrawn
+    accept.disabled = privacySignal() || !safeReferrer();
+    status.textContent = privacySignal() ? 'מדידה חסומה לפי הגדרת הפרטיות בדפדפן'
+      : !safeReferrer() ? 'מדידה חסומה בביקור זה לשמירה על הפרטיות'
+      : choice === 'granted' && withdrawn
       ? 'ההעדפה נשמרה, המדידה תתחדש בטעינת האתר הבאה'
       : choice === 'granted'
-      ? 'מדידת Google אושרה'
-      : choice === 'denied' ? 'מדידת Google לא אושרה' : 'טרם נבחרה העדפת מדידה';
+      ? 'המדידה אושרה'
+      : choice === 'denied' ? 'המדידה לא אושרה' : 'טרם נבחרה העדפת מדידה';
   };
 
   const hidePanel = () => { panel.hidden = true; render(); };
@@ -79,12 +100,23 @@
     // stop future hits and clear only our site's prefixed Analytics cookies.
     if (activated) withdrawn = true;
     if (loader) { loader.remove(); loader = null; }
+    if (cfLoader) { cfLoader.remove(); cfLoader = null; }
+    if (cfStarted && !transportBlocked) {
+      // Removing an executed beacon alone does not remove its unload handlers.
+      // This local-only app has no external business-data transports. A second,
+      // irreversible-for-this-page CSP blocks future provider beacon transports.
+      const policy = document.createElement('meta');
+      policy.httpEquiv = 'Content-Security-Policy';
+      policy.content = "connect-src 'self'; img-src 'self' data: blob:";
+      document.head.appendChild(policy);
+      transportBlocked = true;
+    }
     clearAnalyticsCookies();
     activated = false;
   };
 
   const enable = () => {
-    if (choice !== 'granted' || activated || withdrawn || location.search || location.hash || ![cookiePath, cookiePath + 'index.html'].includes(location.pathname)) return;
+    if (choice !== 'granted' || activated || withdrawn || !safeLocation() || privacySignal() || !safeReferrer()) return;
     activated = true;
     window[disableKey] = false;
     window.dataLayer = window.dataLayer || [];
@@ -126,12 +158,23 @@
     loader.referrerPolicy = 'no-referrer';
     loader.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
     document.head.appendChild(loader);
+
+    // Same authorized github.io host token as the AMIS public noise app.
+    // Cloudflare RUM has no cookie storage; disable SPA page tracking.
+    cfLoader = document.createElement('script');
+    cfLoader.type = 'module';
+    cfLoader.referrerPolicy = 'origin';
+    cfLoader.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    cfLoader.setAttribute('data-cf-beacon', JSON.stringify({ token: cfToken, spa: false }));
+    cfStarted = true;
+    document.head.appendChild(cfLoader);
   };
 
   settings.addEventListener('click', () => {
     if (panel.hidden) showPanel(); else hidePanel();
   });
   accept.addEventListener('click', () => {
+    if (privacySignal() || !safeLocation() || !safeReferrer()) return;
     choice = 'granted';
     const persisted = saveChoice(choice);
     if (!persisted) choice = null;
@@ -148,7 +191,7 @@
     settings.focus({ preventScroll: true });
   });
   window.addEventListener('storage', event => {
-    if (event.key !== consentKey && event.key !== null) return;
+    if (event.key !== consentKey && event.key !== legacyConsentKey && event.key !== null) return;
     choice = readChoice();
     if (choice !== 'granted' && activated) disable();
     panel.hidden = choice !== null;
@@ -157,11 +200,13 @@
 
   // No URL or interaction event is sent. Disable if navigation adds a query or hash.
   const guardLocation = () => {
-    if (activated && (location.search || location.hash || ![cookiePath, cookiePath + 'index.html'].includes(location.pathname))) disable();
+    if (activated && (!safeLocation() || privacySignal() || !safeReferrer())) disable();
   };
   window.addEventListener('hashchange', guardLocation);
   window.addEventListener('popstate', guardLocation);
-  panel.hidden = choice !== null;
+  panel.hidden = choice !== null || privacySignal() || !safeReferrer();
   render();
   if (choice === 'granted') enable();
+  else clearAnalyticsCookies();
+  if (privacySignal()) clearAnalyticsCookies();
 })();
